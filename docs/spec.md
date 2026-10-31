@@ -145,8 +145,10 @@ Re-running `init` is safe and produces no duplicate blocks.
 ## `serve`
 
 - Default: stdio transport for Claude desktop and Cursor.
-- `--http --port <n>`: streamable HTTP transport for ChatGPT connectors. The
-  user provides public reachability (for example a tunnel).
+- `--http --port <n>`: streamable HTTP transport for ChatGPT connectors,
+  bound to 127.0.0.1 with DNS-rebinding protection. Only `localhost:<port>`,
+  `127.0.0.1:<port>` and each `--allow-host <host>` are accepted as Host
+  headers. The user provides public reachability through a tunnel.
 - Wiki root defaults to `~/wiki/`; `--root <path>` overrides it.
 
 ## `RULES.md`
@@ -227,6 +229,7 @@ status: accepted
 supersedes:
 supersedes_in_part:
 superseded_by:
+superseded_in_part_by:
 tags: []
 ---
 # <Title>

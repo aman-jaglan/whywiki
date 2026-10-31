@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import path from "node:path";
 import * as git from "isomorphic-git";
 
 const author = { name: "whywiki", email: "whywiki@localhost" };
@@ -16,6 +17,15 @@ export async function commitAll(dir: string, message: string): Promise<string> {
     } else if (!(head === 1 && workdir === 1 && stage === 1)) {
       await git.add({ fs, dir, filepath });
     }
+  }
+  return git.commit({ fs, dir, message, author });
+}
+
+// Stages only the given root-relative paths and commits them.
+export async function commitFiles(dir: string, files: string[], message: string): Promise<string> {
+  for (const filepath of files) {
+    if (fs.existsSync(path.join(dir, filepath))) await git.add({ fs, dir, filepath });
+    else await git.remove({ fs, dir, filepath });
   }
   return git.commit({ fs, dir, message, author });
 }

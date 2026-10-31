@@ -1,7 +1,8 @@
 export type Frontmatter = Record<string, string | string[]>;
 
 // Parses flat `key: value` and `key: [a, b]` frontmatter.
-export function parseFrontmatter(text: string): { data: Frontmatter; body: string } {
+export function parseFrontmatter(source: string): { data: Frontmatter; body: string } {
+  const text = source.replace(/\r\n/g, "\n");
   const match = /^---\n([\s\S]*?)\n---\n?/.exec(text);
   if (!match) return { data: {}, body: text };
   const data: Frontmatter = {};

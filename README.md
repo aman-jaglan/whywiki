@@ -130,10 +130,16 @@ the budget version.
 { "mcpServers": { "whywiki": { "command": "npx", "args": ["-y", "whywiki", "serve"] } } }
 ```
 
-ChatGPT only talks to servers on the internet. Run
-`npx -y whywiki serve --http` and put it behind an HTTPS tunnel you trust.
+ChatGPT only talks to servers on the internet. Run the HTTP server, put it
+behind an HTTPS tunnel you trust, and tell whywiki the tunnel's hostname:
 
-> ⚠️ Anyone with that URL can read and write your wiki. Treat it like a password.
+```bash
+npx -y whywiki serve --http --allow-host your-tunnel.example.com
+```
+
+It only listens on localhost and rejects requests for any other hostname.
+
+> ⚠️ Anyone with the tunnel URL can read and write your wiki. Treat it like a password.
 
 <details>
 <summary><b>All commands</b> (mostly for the AI, which loves a good CLI)</summary>
@@ -142,7 +148,9 @@ ChatGPT only talks to servers on the internet. Run
 whywiki <command> [--root <path>]
 
   init                                   create ~/wiki and wire Claude Code and Codex
-  serve [--http] [--port 3333]           run the MCP server (stdio by default)
+  serve [--http] [--port 3333] [--allow-host <host>]...
+                                         run the MCP server (stdio by default; --http
+                                         listens on localhost, --allow-host adds a tunnel host)
   rules                                  print the rules and house rules
   projects                               list projects
   find-project <remote>                  find the project for a git remote

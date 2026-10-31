@@ -2,8 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { WikiError } from "./errors.js";
 import { parseFrontmatter, stringifyFrontmatter } from "./frontmatter.js";
-import { commitAll } from "./git.js";
+import { commitFiles } from "./git.js";
 import { DATED, FOLDER, INDEX_SECTION, MARKER, PAGE_TYPES, SLUG, type PageType } from "./layout.js";
+import { withLock } from "./lock.js";
 import { normalizeRemote } from "./remote.js";
 
 export interface Project {
@@ -28,17 +29,17 @@ export interface WriteInput {
 
 export interface WikiOptions {
   now?: () => Date;
-  commit?: (dir: string, message: string) => Promise<unknown>;
+  commit?: (dir: string, files: string[], message: string) => Promise<unknown>;
 }
 
 export class Wiki {
   private readonly now: () => Date;
-  private readonly commit: (dir: string, message: string) => Promise<unknown>;
+  private readonly commit: (dir: string, files: string[], message: string) => Promise<unknown>;
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(readonly root: string, options: WikiOptions = {}) {
     this.now = options.now ?? (() => new Date());
-    this.commit = options.commit ?? commitAll;
+    this.commit = options.commit ?? commitFiles;
   }
 
   // Throws unless the root was created by whywiki.
@@ -59,7 +60,7 @@ export class Wiki {
     if (!fs.existsSync(dir)) return [];
     return fs
       .readdirSync(dir, { withFileTypes: true })
-      .filter((e) => e.isDirectory() && fs.existsSync(path.join(dir, e.name, "index.md")))
+      .filter((e) => e.isDirectory() && SLUG.test(e.name) && fs.existsSync(path.join(dir, e.name, "index.md")))
       .map((e) => this.project(e.name))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
@@ -82,13 +83,16 @@ export class Wiki {
       const project: Project = { name, description: oneLine(input.description ?? "") || name, repos: input.repos ?? [] };
       const mainIndex = this.abs("index.md");
       const mainLog = this.abs("log.md");
-      await this.transaction([mainIndex, mainLog], `project: ${name} — created`, () => {
-        for (const folder of Object.values(FOLDER)) {
-          fs.mkdirSync(path.join(dir, folder), { recursive: true });
-          fs.writeFileSync(path.join(dir, folder, ".gitkeep"), "");
+      const keeps = Object.values(FOLDER).map((folder) => path.join(dir, folder, ".gitkeep"));
+      const projectIndexFile = path.join(dir, "index.md");
+      const projectLog = path.join(dir, "log.md");
+      await this.transaction([mainIndex, mainLog, projectIndexFile, projectLog, ...keeps], `project: ${name} — created`, () => {
+        for (const keep of keeps) {
+          fs.mkdirSync(path.dirname(keep), { recursive: true });
+          fs.writeFileSync(keep, "");
         }
-        fs.writeFileSync(path.join(dir, "index.md"), projectIndex(project));
-        fs.writeFileSync(path.join(dir, "log.md"), `# ${name} log\n`);
+        fs.writeFileSync(projectIndexFile, projectIndex(project));
+        fs.writeFileSync(projectLog, `# ${name} log\n`);
         upsertIndexLine(mainIndex, "Projects", `projects/${name}/index`, project.description);
         this.appendLog(mainLog, "project", name, "created");
       }, dir);
@@ -118,7 +122,12 @@ export class Wiki {
   // Returns a page's content by path relative to the root.
   readPage(page: string): string {
     const rel = `${page.trim().replace(/^\[\[|\]\]$/g, "").replace(/^\/+/, "").replace(/\.md$/, "")}.md`;
-    if (rel.split("/").some((part) => part === "" || part === ".." || part.startsWith("."))) {
+    const inside = path.relative(this.root, path.resolve(this.root, rel));
+    if (
+      rel.split(/[\\/]/).some((part) => part === "" || part === ".." || part.startsWith(".")) ||
+      inside.startsWith("..") ||
+      path.isAbsolute(inside)
+    ) {
       throw new WikiError(`Invalid page path "${page}".`);
     }
     if (!fs.existsSync(this.abs(rel))) throw new WikiError(`Page "${rel}" not found.`);
@@ -148,7 +157,7 @@ export class Wiki {
       if (!SLUG.test(input.slug.replace(DATED, ""))) {
         throw new WikiError(`Invalid slug "${input.slug}". Use lowercase letters, digits and hyphens.`);
       }
-      const name = type === "topic" || DATED.test(input.slug) ? input.slug : `${this.today()}-${input.slug}`;
+      const name = this.pageName(type, prefix, input.slug);
       const missing = this.requiredSections(type).filter((s) => !hasHeading(input.content, s));
       if (missing.length > 0) {
         throw new WikiError(`Missing sections for ${type}: ${missing.map((s) => `## ${s}`).join(", ")}.`);
@@ -164,6 +173,21 @@ export class Wiki {
       });
       return { path: rel };
     });
+  }
+
+  private pageName(type: PageType, prefix: string, slug: string): string {
+    if (type === "topic" || DATED.test(slug)) return slug;
+    const dir = this.abs(`${prefix}${FOLDER[type]}`);
+    const existing = fs.existsSync(dir)
+      ? fs.readdirSync(dir).find((f) => DATED.test(f) && f.replace(DATED, "") === `${slug}.md`)
+      : undefined;
+    if (existing) {
+      const dated = existing.replace(/\.md$/, "");
+      throw new WikiError(
+        `A ${type} "${slug}" already exists at ${prefix}${FOLDER[type]}/${existing}. Pass slug "${dated}" to update it, or pick a new slug.`,
+      );
+    }
+    return `${this.today()}-${slug}`;
   }
 
   private project(name: string): Project {
@@ -218,7 +242,7 @@ export class Wiki {
     const before = files.map((f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null));
     try {
       change();
-      await this.commit(this.root, message);
+      await this.commit(this.root, files.map((f) => path.relative(this.root, f).split(path.sep).join("/")), message);
     } catch (error) {
       files.forEach((f, i) => {
         const old = before[i];
@@ -231,7 +255,8 @@ export class Wiki {
   }
 
   private exclusive<T>(task: () => Promise<T>): Promise<T> {
-    const run = this.queue.then(task, task);
+    const locked = () => withLock(this.root, task);
+    const run = this.queue.then(locked, locked);
     this.queue = run.catch(() => undefined);
     return run;
   }

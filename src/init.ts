@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { WikiError } from "./errors.js";
-import { commitAll, gitInit } from "./git.js";
+import { commitAll, commitFiles, gitInit } from "./git.js";
 import { ASSETS_DIR, FOLDER, MARKER } from "./layout.js";
 
 const START = "<!-- whywiki:start -->";
@@ -17,29 +17,48 @@ export interface AgentResult {
   reason?: string;
 }
 
-// Creates the wiki as a git repo, or refreshes RULES.md in an existing one.
+// Creates the wiki as a git repo, or refreshes whywiki's own files in an existing one.
 export async function initWiki(root: string, home = os.homedir()): Promise<InitStatus> {
-  const rulesFile = path.join(root, "RULES.md");
-  const rules = renderRules(root, home);
   if (fs.existsSync(root)) {
     if (!fs.existsSync(path.join(root, MARKER))) {
       throw new WikiError(`${root} already exists and was not created by whywiki. Nothing was changed.`);
     }
-    if (fs.readFileSync(rulesFile, "utf8") === rules) return "unchanged";
-    fs.writeFileSync(rulesFile, rules);
-    await commitAll(root, "update: RULES.md");
-    return "updated";
+    return refreshOwnedFiles(root, home);
   }
-  fs.cpSync(ASSETS_DIR, root, { recursive: true });
-  fs.writeFileSync(rulesFile, rules);
-  for (const folder of [...Object.values(FOLDER), "projects"]) {
-    fs.mkdirSync(path.join(root, folder), { recursive: true });
-    fs.writeFileSync(path.join(root, folder, ".gitkeep"), "");
+  try {
+    fs.cpSync(ASSETS_DIR, root, { recursive: true });
+    fs.writeFileSync(path.join(root, "RULES.md"), renderRules(root, home));
+    for (const folder of [...Object.values(FOLDER), "projects"]) {
+      fs.mkdirSync(path.join(root, folder), { recursive: true });
+      fs.writeFileSync(path.join(root, folder, ".gitkeep"), "");
+    }
+    fs.writeFileSync(path.join(root, MARKER), `${JSON.stringify({ version: 1 })}\n`);
+    await gitInit(root);
+    await commitAll(root, "init: whywiki");
+  } catch (error) {
+    fs.rmSync(root, { recursive: true, force: true });
+    throw error;
   }
-  fs.writeFileSync(path.join(root, MARKER), `${JSON.stringify({ version: 1 })}\n`);
-  await gitInit(root);
-  await commitAll(root, "init: whywiki");
   return "created";
+}
+
+async function refreshOwnedFiles(root: string, home: string): Promise<InitStatus> {
+  const owned: [string, string][] = [
+    ["RULES.md", renderRules(root, home)],
+    ...fs.readdirSync(path.join(ASSETS_DIR, "templates")).sort().map((f): [string, string] => [
+      `templates/${f}`,
+      fs.readFileSync(path.join(ASSETS_DIR, "templates", f), "utf8"),
+    ]),
+  ];
+  const changed = owned.filter(([rel, content]) => {
+    const file = path.join(root, rel);
+    return !fs.existsSync(file) || fs.readFileSync(file, "utf8") !== content;
+  });
+  if (changed.length === 0) return "unchanged";
+  for (const [rel, content] of changed) fs.writeFileSync(path.join(root, rel), content);
+  const files = changed.map(([rel]) => rel);
+  await commitFiles(root, files, `update: ${files.join(", ")}`);
+  return "updated";
 }
 
 // The line to paste into tools whose instructions whywiki cannot edit.

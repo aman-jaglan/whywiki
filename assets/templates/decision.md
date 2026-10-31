@@ -5,6 +5,7 @@ status: accepted
 supersedes:
 supersedes_in_part:
 superseded_by:
+superseded_in_part_by:
 tags: []
 ---
 # <Title>

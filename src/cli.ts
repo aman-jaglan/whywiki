@@ -18,7 +18,9 @@ export interface Io {
 const USAGE = `Usage: whywiki <command> [--root <path>]
 
   init                                   create ~/wiki and wire Claude Code and Codex
-  serve [--http] [--port 3333]           run the MCP server (stdio by default)
+  serve [--http] [--port 3333] [--allow-host <host>]...
+                                         run the MCP server (stdio by default; --http
+                                         listens on localhost, --allow-host adds a tunnel host)
   rules                                  print the rules and house rules
   projects                               list projects
   find-project <remote>                  find the project for a git remote
@@ -40,6 +42,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
         root: { type: "string" },
         http: { type: "boolean" },
         port: { type: "string" },
+        "allow-host": { type: "string", multiple: true },
         description: { type: "string" },
         repo: { type: "string", multiple: true },
         scope: { type: "string" },
@@ -78,7 +81,7 @@ async function init(root: string, io: Io): Promise<number> {
   io.stdout(
     status === "created"
       ? `✓ Created ${shown}`
-      : `✓ ${shown} already set up${status === "updated" ? " (RULES.md refreshed)" : ""}`,
+      : `✓ ${shown} already set up${status === "updated" ? " (rules and templates refreshed)" : ""}`,
   );
   const instruction = agentInstruction(displayPath(path.join(root, "RULES.md"), io.home));
   for (const r of wireAgents(root, io.home, io.env)) {
@@ -96,7 +99,8 @@ async function serve(wiki: Wiki, values: Values, io: Io): Promise<number> {
   wiki.assertInitialized();
   if (values.http) {
     const port = Number(values.port ?? 3333);
-    await serveHttp(wiki, port);
+    const allowHosts = Array.isArray(values["allow-host"]) ? values["allow-host"] : [];
+    await serveHttp(wiki, port, allowHosts);
     io.stderr(`whywiki MCP at http://localhost:${port}/mcp (wiki: ${wiki.root})`);
   } else {
     await serveStdio(wiki);
