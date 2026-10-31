@@ -1,0 +1,46 @@
+{
+  "name": "whywiki",
+  "version": "0.1.0",
+  "description": "A plain-markdown wiki that AI agents read before working and write when decisions happen",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "whywiki": "dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "assets"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "isomorphic-git": "1.44.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "typescript": "7.0.2",
+    "vitest": "4.1.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aman-jaglan/whywiki.git"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "wiki",
+    "mcp",
+    "claude",
+    "codex",
+    "chatgpt",
+    "decisions"
+  ]
+}

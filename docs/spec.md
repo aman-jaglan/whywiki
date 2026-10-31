@@ -94,11 +94,16 @@ git commits. CLI and MCP are thin adapters with no logic of their own.
 | `find_project` | git remote URL | Matching project or none |
 | `create_project` | name, repo remote | Creates `projects/<name>/` from template, adds index line, commits |
 | `search` | query, scope `main` \| `project:<name>` \| `all` | Matching pages with path and excerpt |
-| `read_page` | path | Page content |
-| `write_page` | scope, type, slug, content | Validates sections against template, writes, appends log line, updates index, commits |
+| `read_page` | path | Page content as text |
+| `write_page` | scope, type, slug, summary, content | Validates sections against template, writes, appends log line, updates index, commits |
 
-Coding agents may also read and write files directly; `RULES.md` requires the
-same log and index updates they would get from `write_page`.
+`write_page` types: `topic`, `decision`, `dropped`, `open-loop`, `plan`, and
+`house-rules` (main scope only, whole file, no template). An undated slug gets
+today's date for dated types; a slug that already starts with `YYYY-MM-DD-`
+updates that page.
+
+Agents read wiki files directly but write only through `write` (CLI) or
+`write_page` (MCP), so validation, index, log and commit always happen.
 
 ### Project resolution
 
@@ -147,42 +152,44 @@ Re-running `init` is safe and produces no duplicate blocks.
 # Wiki rules
 
 Read before work. Write when a trigger fires. Never ask the user.
+Paths are relative to this folder. Commands: `npx -y whywiki <command>`, or the same tools over MCP.
 
 ## Where
-- In a git repo: `projects/<name>/`, found by git remote. None → create it.
-- Otherwise: main wiki.
+- In a git repo: `find-project "$(git remote get-url origin)"`. None → `create-project <repo-name> --repo <remote>`. Scope `project:<name>`.
+- Otherwise: scope `main`.
 - Search everything.
 
 ## Before work
 1. Read `house-rules.md`, `index.md`.
-2. Search task keywords.
-3. Check `dropped/`, `open-loops/`. Never re-propose dropped items unless the user overrides.
-4. Open loop's "done when" is true → close it.
+2. `search <task keywords>`.
+3. Check `dropped/` and `open-loops/` hits. Never re-propose dropped items unless the user overrides.
+4. Open loop's "Done when" is true → close it.
 
 ## Write when
-- Choice made → `decisions/`
-- Approach abandoned → `dropped/`
-- Rule set → `house-rules.md`
-- Term defined → topic page
-- Wiki contradicted → update topic, supersede old page
-- Blocked on outside condition → `open-loops/`
+- Choice made → `decision`
+- Approach abandoned → `dropped`
+- Rule set → `house-rules`
+- Term defined → `topic`
+- Wiki contradicted → update `topic`, supersede old page
+- Blocked on outside condition → `open-loop`
 
 Write in the same response. No trigger → write nothing.
 
 ## How
-- Use `templates/`.
-- Topic page is current truth. Rewrite it. No changelog.
-- Replaced decision: `superseded_by` or `superseded_in_part_by`. Never delete.
+- Write only with `write` (MCP `write_page`). Never edit wiki files directly.
+- Content follows `templates/<type>.md` with every `##` section.
+- Update a dated page by passing its full dated slug.
+- Topic page is current truth. Rewrite it whole. No changelog.
+- Replaced decision: set `superseded_by` or `superseded_in_part_by` on it. Never delete.
 - Never leave two pages claiming current truth.
 - Unproven → topic's Open questions.
-- Every write: log line + index.
 - Closed open loop: `status: closed` + Resolution. Never delete.
 - Plans are not current truth.
+- `house-rules`: write the whole file, scope `main`.
 
 ## Format
-- Dated pages: `YYYY-MM-DD-slug.md`. Topics: `slug.md`.
-- Log: `## [YYYY-MM-DD] <type> | <slug> — <summary>`
-- Links: `[[path]]`
+- Slugs: lowercase-hyphenated. Dated types get `YYYY-MM-DD-` automatically.
+- Links: `[[path]]` without `.md`.
 
 ## Never write
 Secrets, credentials, transcripts.
