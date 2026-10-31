@@ -60,14 +60,21 @@ Still skeptical? Good. It takes one command to try. Undoing it means deleting
 `~/wiki` and one clearly marked block in your agent's instructions file. A
 memory tool that's easy to forget. Ironic, we know.
 
-## The problem
+## Alright, let me pitch you the problem
 
-**Monday:** you spend an hour with your AI figuring out that Redis was a
-terrible idea for this project. Painful lesson. You both grow as people.
+*(Like you don't live it every single day. Humor me.)*
 
-**Tuesday:** new session.
+Picture this. **Monday, 2 pm.** You and your AI spend the whole afternoon on
+GraphQL. Schemas. Resolvers. A codegen step that generates a codegen step. By
+6 pm you both agree it's massive overkill for a five-endpoint app. You rip it
+all out and go back to plain REST. Character development. A hard-won lesson.
 
-> "Have you considered adding Redis?"
+**Tuesday, 9 am.** New session. Fresh coffee. Your AI, bright-eyed:
+
+> "This API would be a great fit for GraphQL! Want me to set it up?"
+
+Oh, and it also ran `npm install` in your pnpm project. Again. That's the
+fourteenth time this month. You've told it fourteen times.
 
 Your AI has the memory of a goldfish with a very confident personality. Every
 new chat starts from zero: it re-reads the code, re-asks your questions, and
@@ -88,10 +95,10 @@ use shares the same one.
 - ✍️ **When something gets decided**, the AI writes it down. Not "later."
   Not "at the end." Right then, in the same reply.
 - 🪦 **When an idea dies**, it gets a gravestone in `dropped/` with a note:
-  *"don't suggest this again unless…"* Redis rests here now.
+  *"don't suggest this again unless…"* GraphQL rests here now.
 
 You don't write anything. You don't organize anything. You just quietly stop
-having the Redis conversation.
+having the GraphQL conversation.
 
 ## Install
 
@@ -130,7 +137,7 @@ even need git installed.
 ```
 ~/wiki/
 ├── RULES.md         the rules the AI follows (about 40 lines, zero essays)
-├── house-rules.md   your pet peeves ("no em-dashes", "stop adding fallbacks")
+├── house-rules.md   your pet peeves ("we use pnpm", "no em-dashes")
 ├── index.md         a map of every page
 ├── log.md           one line per change, like a ship's log but for decisions
 ├── topics/          how things work right now, one page per subject
@@ -155,13 +162,13 @@ even need git installed.
 ## What makes the AI write
 
 There is no "write it down if you feel like it." Feelings are how we got
-Redis twice. When one of these happens, the AI writes in the same reply:
+GraphQL twice. When one of these happens, the AI writes in the same reply:
 
 | What happened | Where it goes |
 |---|---|
 | You picked one option over another | `decisions/` |
 | You tried something and it flopped | `dropped/` |
-| You said "always…", "never…", or "from now on…" | `house-rules.md` |
+| You said "always…", "never…", or "from now on…" (hi, pnpm) | `house-rules.md` |
 | Someone defined what a word means | `topics/` |
 | Something contradicts what the wiki says | the topic page gets fixed |
 | Work is stuck waiting on something outside your control | `open-loops/` |
