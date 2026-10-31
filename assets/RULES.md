@@ -4,7 +4,7 @@ Read before work. Write when a trigger fires. Never ask the user.
 Wiki folder: `{{WIKI}}`. Paths below are relative to it. Commands: `npx -y whywiki <command>`, or the same tools over MCP.
 
 ## Where
-- In a git repo: `find-project "$(git remote get-url origin)"`. None → `create-project <repo-name> --repo <remote>`. Scope `project:<name>`.
+- In a git repo: `find-project "$(git remote get-url origin)"`. None → `create-project <repo-name> --repo <remote> --description "<one line>"`. Scope `project:<name>`.
 - Otherwise: scope `main`.
 - Search everything.
 
@@ -29,6 +29,7 @@ Write in the same response. No trigger → write nothing.
 - Content follows `templates/<type>.md` with every `##` section.
 - Update a dated page by passing its full dated slug.
 - Topic page is current truth. Rewrite it whole. No changelog.
+- Every `decision`, `dropped` or `open-loop` also updates its topic page and links it there.
 - Replaced decision: set `superseded_by` or `superseded_in_part_by` on it. Never delete.
 - Never leave two pages claiming current truth.
 - Unproven → topic's Open questions.
