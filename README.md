@@ -17,15 +17,14 @@
 
 ---
 
-## Oh no. Not another AI memory thing.
+## Confession: yes, this is an AI memory tool.
 
-We know. You've seen a thousand of them, each with a manifesto, a waitlist,
-a vector database and a $10M seed round. And yet your AI still forgets
-everything by Tuesday.
+Please don't close the tab.
 
-whywiki is **not** a startup, a cloud, or a vector database. It's a folder of
-markdown, a 40-line rulebook, and about 700 lines of TypeScript. You can read
-all of it over lunch.
+There's no waitlist, no pricing page, and nobody here will call it your
+"second brain." It's a folder of markdown files plus a short list of rules
+your AI has to follow. No account, no server, no embeddings. Just notes in
+git that every AI tool you use can read.
 
 ## Alright, let me pitch you the problem
 
