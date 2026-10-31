@@ -96,7 +96,7 @@ async function serve(wiki: Wiki, values: Values, io: Io): Promise<number> {
   } else {
     await serveStdio(wiki);
   }
-  return new Promise<number>(() => {});
+  return 0;
 }
 
 async function toOperation(
