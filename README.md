@@ -1,17 +1,20 @@
 <div align="center">
 
-<img src=".github/logo.svg" width="120" alt="whywiki logo: a wiki page with a question mark whose dot is a git commit">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
+  <img src=".github/logo-light.svg" width="110" alt="whywiki logo: two question marks joined into one line">
+</picture>
 
 # whywiki
 
 **Your AI forgets why. This doesn't.**
 
-A tiny markdown wiki that every AI tool you use reads before working<br>
-and writes to when something gets decided.
+A tiny markdown wiki that every AI tool you use reads before it works<br>
+and writes to the moment something gets decided.
 
 [![MIT license](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
-[![Node 20+](https://img.shields.io/badge/node-%E2%89%A520-1c1917?style=flat-square)](https://nodejs.org)
-[![Works with](https://img.shields.io/badge/works_with-Claude_Code_·_Codex_·_Cursor_·_ChatGPT-faf6ee?style=flat-square)](#works-with)
+[![Node 20+](https://img.shields.io/badge/node-%E2%89%A520-111111?style=flat-square)](https://nodejs.org)
+[![Works with](https://img.shields.io/badge/works_with-Claude_Code_·_Codex_·_Cursor_·_ChatGPT-f5f5f4?style=flat-square)](#works-with)
 
 </div>
 
@@ -28,19 +31,26 @@ terrible idea for this project. Painful lesson. You both grow as people.
 
 Your AI has the memory of a goldfish with a very confident personality. Every
 new chat starts from zero: it re-reads the code, re-asks your questions, and
-re-suggests the thing you already threw out.
+re-suggests the thing you already threw out. You are not pair programming.
+You are running a very expensive Groundhog Day.
 
 ## The fix
 
-whywiki gives every AI tool you use one shared notebook at `~/wiki/`. It's
-plain markdown, so you can read all of it.
+Give your AI a notebook. Make it read the notebook before it does anything.
+Make it write in the notebook when anything gets decided. That's it. That's
+the product.
 
-- 📖 **Before working**, the AI reads what's already known.
-- ✍️ **When something gets decided**, the AI writes it down. Not later. Right then.
-- 🚫 **When something gets dropped**, it goes in `dropped/` with a note: *"don't
-  suggest this again unless…"*
+The notebook lives at `~/wiki/`. It's plain markdown, and every AI tool you
+use shares the same one.
 
-The AI does all the writing. You do none of the bookkeeping. You just stop
+- 📖 **Before working**, the AI reads what's already known. Like a new hire
+  reading the docs, except it actually does it.
+- ✍️ **When something gets decided**, the AI writes it down. Not "later."
+  Not "at the end." Right then, in the same reply.
+- 🪦 **When an idea dies**, it gets a gravestone in `dropped/` with a note:
+  *"don't suggest this again unless…"* Redis rests here now.
+
+You don't write anything. You don't organize anything. You just quietly stop
 having the Redis conversation.
 
 ## Install
@@ -49,7 +59,7 @@ having the Redis conversation.
 npx whywiki init
 ```
 
-That's the whole setup. You'll see something like:
+One command. Go make coffee. Actually, don't bother, it's faster than that.
 
 ```
 ✓ Created ~/wiki
@@ -59,80 +69,85 @@ That's the whole setup. You'll see something like:
   Before every task, read ~/wiki/RULES.md and follow it.
 ```
 
-What just happened:
+Here's what just happened:
 
-- `~/wiki/` is now a git repo. Every change the AI makes is a commit, so you
-  can see exactly what it wrote and undo anything you don't like.
-- Claude Code and Codex now get the wiki rules at the start of **every** session.
-  Nothing to remember, nothing to paste.
-- Anything whywiki can't reach by itself (hi, Cursor) gets one line to paste.
+- **`~/wiki/` is a git repo now.** Every change the AI makes is a commit. If
+  the AI writes something dumb, `git log` will tell on it, and you can undo it.
+- **Claude Code and Codex now read the rules at the start of every session.**
+  Not "when they feel like it." Every session.
+- **Cursor gets a sticky note.** whywiki can't reach Cursor's settings, so it
+  hands you one line to paste. Sorry, Cursor.
 
-Run it again whenever you like. It won't duplicate anything, and it will never
-touch a `~/wiki/` folder that it didn't create.
+Run it as often as you like. It won't duplicate anything, and it will never
+touch a `~/wiki/` folder that isn't its own. If you already have a `~/wiki/`
+full of your poetry, it's safe.
 
-You only need Node 20+. Git is built in, so you don't even need git installed.
+**Requirements:** Node 20+. That's the list. Git is built in, so you don't
+even need git installed.
 
 ## What's in the notebook
 
 ```
 ~/wiki/
-├── RULES.md         the rules the AI follows (about 40 lines, no essays)
+├── RULES.md         the rules the AI follows (about 40 lines, zero essays)
 ├── house-rules.md   your pet peeves ("no em-dashes", "stop adding fallbacks")
 ├── index.md         a map of every page
-├── log.md           one line per change, newest at the bottom
+├── log.md           one line per change, like a ship's log but for decisions
 ├── topics/          how things work right now, one page per subject
 ├── decisions/       "we picked X over Y, because Z"
-├── dropped/         the Redis graveyard
-├── open-loops/      waiting on something outside your control
+├── dropped/         the idea graveyard 🪦
+├── open-loops/      stuck waiting on someone else ("legal still hasn't replied")
 ├── plans/           plans for one piece of work
 └── projects/
-    └── your-app/    the same folders, one set per code repo
+    └── your-app/    same folders again, one set per code repo
 ```
 
-**Where things get written:**
+**Who writes where:**
 
-- 🗂️ **Working inside a code repo?** It goes in that repo's project folder.
-  whywiki matches the folder by git remote and creates it the first time.
-- 💬 **Anywhere else** (a ChatGPT chat, planning your week): the main wiki.
-- 🔍 **Reading** always searches everything, so your ChatGPT brainstorm shows
-  up when Claude Code starts building.
+- 🗂️ **Working inside a code repo?** Notes go in that repo's project folder.
+  whywiki recognizes the repo by its git remote and sets up the folder the
+  first time.
+- 💬 **Anywhere else?** ChatGPT, planning your week, arguing about tabs vs
+  spaces: the main wiki.
+- 🔍 **Reading** always covers everything. The idea you brainstormed in ChatGPT
+  on Sunday is waiting for Claude Code on Monday.
 
 ## What makes the AI write
 
-There's no "write if you feel like it." When one of these happens, the AI
-writes in that same reply:
+There is no "write it down if you feel like it." Feelings are how we got
+Redis twice. When one of these happens, the AI writes in the same reply:
 
 | What happened | Where it goes |
 |---|---|
 | You picked one option over another | `decisions/` |
-| You tried something and gave up on it | `dropped/` |
-| You said "always…", "never…", "from now on…" | `house-rules.md` |
-| A term got defined | `topics/` |
+| You tried something and it flopped | `dropped/` |
+| You said "always…", "never…", or "from now on…" | `house-rules.md` |
+| Someone defined what a word means | `topics/` |
 | Something contradicts what the wiki says | the topic page gets fixed |
-| Work is blocked on something outside your control | `open-loops/` |
+| Work is stuck waiting on something outside your control | `open-loops/` |
 
 Nothing happened? Nothing gets written. Your wiki won't fill up with
-"user said hi."
+"user said hi" and "user said thanks."
 
 **One page tells the truth.** Each topic page describes how things are *right
-now*. When a decision gets replaced, the old one is marked
-`superseded_by: ...` instead of deleted. History stays, and there are never
-two pages that disagree.
+now*. When a decision gets replaced, the old one isn't deleted. It's stamped
+`superseded_by: ...` and kept for history. Old decisions stay on record, and
+there are never two pages arguing with each other.
 
 ## Works with
 
 | Tool | How it connects |
 |---|---|
-| **Claude Code** | `init` sets it up automatically |
-| **Codex** | `init` sets it up automatically |
-| **Cursor** | paste one line into Settings → Rules, or use MCP |
+| **Claude Code** | `init` sets it up. You do nothing. |
+| **Codex** | `init` sets it up. You do nothing. |
+| **Cursor** | Paste one line into Settings → Rules, or use MCP |
 | **Claude desktop** | MCP (below) |
 | **ChatGPT** | MCP over HTTP (below) |
 
 ### MCP
 
-`whywiki serve` gives chat apps the same tools as the command line. Same
-search, same writes, same commits. Nothing is stripped down.
+`whywiki serve` gives chat apps exactly the same powers as the command line:
+same search, same writes, same commits. Nobody gets the budget version.
 
 **Claude desktop, Cursor, and other MCP clients:**
 
@@ -145,18 +160,18 @@ search, same writes, same commits. Nothing is stripped down.
 ```
 
 **ChatGPT** only talks to servers on the internet, so run the HTTP version and
-put it behind an HTTPS tunnel of your choice:
+put it behind an HTTPS tunnel you trust:
 
 ```bash
 npx -y whywiki serve --http --port 3333   # → http://localhost:3333/mcp
 ```
 
-> ⚠️ Anyone who can reach that URL can read and write your wiki. Keep the
-> tunnel private.
+> ⚠️ Anyone who can reach that URL can read and write your wiki. Treat the
+> link like a password.
 
 ## Commands
 
-You'll rarely type these yourself. They're mostly for the AI.
+You'll rarely type these. They're mostly for the AI, which loves a good CLI.
 
 <details>
 <summary>Show all commands</summary>
@@ -206,6 +221,10 @@ can be undone.
 AIs are AIs. whywiki loads the rules into the session for you, so the AI can't
 miss them. It can still occasionally decide to freestyle. If it keeps making
 the same mistake, tell it. "From now on…" lands in `house-rules.md`.
+
+**What's the logo?**
+Two question marks holding hands. Every "why" deserves an answer, and every
+answer eventually raises another "why."
 
 ## License
 
