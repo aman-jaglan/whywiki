@@ -20,11 +20,11 @@ describe("cli", () => {
     const t = harness(home);
     expect(await run(["init"], t.io)).toBe(0);
     expect(fs.existsSync(path.join(home, "wiki", "RULES.md"))).toBe(true);
-    expect(fs.readFileSync(path.join(home, ".claude", "CLAUDE.md"), "utf8")).toContain("read ~/wiki/RULES.md");
+    expect(fs.readFileSync(path.join(home, ".claude", "CLAUDE.md"), "utf8")).toContain("@~/wiki/RULES.md");
     const output = t.out.join("\n");
     expect(output).toContain("✓ Created ~/wiki");
     expect(output).toContain("✓ Claude Code: created ~/.claude/CLAUDE.md");
-    expect(output).toContain("✗ Codex: ~/.codex not found (Codex may not be installed). Add this to its instructions:\n  Before non-trivial work, read ~/wiki/RULES.md and follow it.");
+    expect(output).toContain("✗ Codex: ~/.codex not found (Codex may not be installed). Add this to its instructions:\n  Before every task, read ~/wiki/RULES.md and follow it.");
   });
 
   it("init on a foreign ~/wiki fails and changes nothing", async () => {

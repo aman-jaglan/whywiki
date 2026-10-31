@@ -74,7 +74,12 @@ export async function run(argv: string[], io: Io): Promise<number> {
 
 async function init(root: string, io: Io): Promise<number> {
   const shown = displayPath(root, io.home);
-  io.stdout((await initWiki(root)) ? `✓ Created ${shown}` : `✓ ${shown} already set up`);
+  const status = await initWiki(root, io.home);
+  io.stdout(
+    status === "created"
+      ? `✓ Created ${shown}`
+      : `✓ ${shown} already set up${status === "updated" ? " (RULES.md refreshed)" : ""}`,
+  );
   const instruction = agentInstruction(displayPath(path.join(root, "RULES.md"), io.home));
   for (const r of wireAgents(root, io.home, io.env)) {
     io.stdout(

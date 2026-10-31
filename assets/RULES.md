@@ -1,7 +1,7 @@
 # Wiki rules
 
 Read before work. Write when a trigger fires. Never ask the user.
-Paths are relative to this folder. Commands: `npx -y whywiki <command>`, or the same tools over MCP.
+Wiki folder: `{{WIKI}}`. Paths below are relative to it. Commands: `npx -y whywiki <command>`, or the same tools over MCP.
 
 ## Where
 - In a git repo: `find-project "$(git remote get-url origin)"`. None → `create-project <repo-name> --repo <remote>`. Scope `project:<name>`.

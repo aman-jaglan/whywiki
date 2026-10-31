@@ -117,22 +117,25 @@ Agents read wiki files directly but write only through `write` (CLI) or
 1. Resolve `~/wiki/`.
    - Missing → create layout, `RULES.md`, templates, empty index and log,
      `.whywiki` marker; `git init`; initial commit.
-   - Exists with `.whywiki` → leave content untouched; continue to step 2.
+   - Exists with `.whywiki` → refresh `RULES.md` from the package and commit
+     if it changed; leave every other file untouched; continue to step 2.
+     `RULES.md` belongs to whywiki; user rules go in `house-rules.md`.
    - Exists without `.whywiki` → stop with an error naming the folder. Change
      nothing.
 2. Wire agents. For each target, insert a block between
    `<!-- whywiki:start -->` and `<!-- whywiki:end -->`; replace the block if
-   already present.
+   already present. The rules are loaded into context, never left as a
+   pointer the agent may skip.
 
-   | Tool | File | When missing |
-   |---|---|---|
-   | Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/` exists → create file; otherwise print block with reason |
-   | Codex | `~/.codex/AGENTS.md` | `~/.codex/` exists → create file; otherwise print block with reason |
-   | Cursor | none (Settings → Rules) | Always print block |
+   | Tool | File | Block | When missing |
+   |---|---|---|---|
+   | Claude Code | `~/.claude/CLAUDE.md` | `@~/wiki/RULES.md` and `@~/wiki/house-rules.md` imports | `~/.claude/` exists → create file; otherwise print instruction with reason |
+   | Codex | `~/.codex/AGENTS.md` | Full `RULES.md` text (Codex has no imports; re-running `init` refreshes it) | `~/.codex/` exists → create file; otherwise print instruction with reason |
+   | Cursor | none (Settings → Rules) | — | Always print instruction |
 
-   Block content:
+   Printed instruction:
    ```
-   Before non-trivial work, read ~/wiki/RULES.md and follow it.
+   Before every task, read ~/wiki/RULES.md and follow it.
    ```
 3. Print a summary: wiki path, each tool updated or skipped with its reason,
    and the MCP command for chat apps.

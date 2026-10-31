@@ -19,13 +19,15 @@ npx whywiki init
 This:
 
 - creates `~/wiki/` as a git repository, with history kept for every change;
-- adds one line to `~/.claude/CLAUDE.md` (Claude Code) and `~/.codex/AGENTS.md`
-  (Codex) telling the agent to read `~/wiki/RULES.md`;
-- prints that line for any tool it could not update, such as Cursor, so you can
-  paste it into the tool's rules.
+- loads the rules into every Claude Code session by importing
+  `~/wiki/RULES.md` and `~/wiki/house-rules.md` from `~/.claude/CLAUDE.md`;
+- copies the rules into `~/.codex/AGENTS.md` for Codex, which has no imports;
+- prints a one-line instruction for any tool it could not update, such as
+  Cursor, so you can paste it into the tool's rules.
 
-Running `init` again is safe. It never touches a `~/wiki/` folder it did not
-create.
+Running `init` again is safe. It refreshes `RULES.md` and the Codex copy to the
+installed version and never touches a `~/wiki/` folder it did not create.
+`RULES.md` belongs to whywiki; put your own rules in `house-rules.md`.
 
 ## How it works
 

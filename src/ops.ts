@@ -10,7 +10,7 @@ export interface Operation {
 
 export const OPERATIONS: Record<string, Operation> = {
   read_rules: {
-    description: "Read the wiki rules and house rules. Call before non-trivial work.",
+    description: "Read the wiki rules and house rules. Call before every task.",
     input: {},
     run: (w) => w.readRules(),
   },

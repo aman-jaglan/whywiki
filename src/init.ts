@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { WikiError } from "./errors.js";
 import { commitAll, gitInit } from "./git.js";
@@ -7,20 +8,30 @@ import { ASSETS_DIR, FOLDER, MARKER } from "./layout.js";
 const START = "<!-- whywiki:start -->";
 const END = "<!-- whywiki:end -->";
 
+export type InitStatus = "created" | "updated" | "unchanged";
+
 export interface AgentResult {
   tool: string;
-  status: "created" | "updated" | "unchanged" | "manual";
+  status: InitStatus | "manual";
   path?: string;
   reason?: string;
 }
 
-// Creates the wiki folder as a git repo; returns false when it already exists.
-export async function initWiki(root: string): Promise<boolean> {
+// Creates the wiki as a git repo, or refreshes RULES.md in an existing one.
+export async function initWiki(root: string, home = os.homedir()): Promise<InitStatus> {
+  const rulesFile = path.join(root, "RULES.md");
+  const rules = renderRules(root, home);
   if (fs.existsSync(root)) {
-    if (fs.existsSync(path.join(root, MARKER))) return false;
-    throw new WikiError(`${root} already exists and was not created by whywiki. Nothing was changed.`);
+    if (!fs.existsSync(path.join(root, MARKER))) {
+      throw new WikiError(`${root} already exists and was not created by whywiki. Nothing was changed.`);
+    }
+    if (fs.readFileSync(rulesFile, "utf8") === rules) return "unchanged";
+    fs.writeFileSync(rulesFile, rules);
+    await commitAll(root, "update: RULES.md");
+    return "updated";
   }
   fs.cpSync(ASSETS_DIR, root, { recursive: true });
+  fs.writeFileSync(rulesFile, rules);
   for (const folder of [...Object.values(FOLDER), "projects"]) {
     fs.mkdirSync(path.join(root, folder), { recursive: true });
     fs.writeFileSync(path.join(root, folder, ".gitkeep"), "");
@@ -28,27 +39,37 @@ export async function initWiki(root: string): Promise<boolean> {
   fs.writeFileSync(path.join(root, MARKER), `${JSON.stringify({ version: 1 })}\n`);
   await gitInit(root);
   await commitAll(root, "init: whywiki");
-  return true;
+  return "created";
 }
 
-// The one line every agent needs.
+// The line to paste into tools whose instructions whywiki cannot edit.
 export function agentInstruction(rulesPath: string): string {
-  return `Before non-trivial work, read ${rulesPath} and follow it.`;
+  return `Before every task, read ${rulesPath} and follow it.`;
 }
 
-// Adds the whywiki block to each installed agent's global instructions file.
+// Loads the rules into each installed agent's global instructions file.
 export function wireAgents(root: string, home: string, env: NodeJS.ProcessEnv): AgentResult[] {
-  const block = `${START}\n${agentInstruction(displayPath(path.join(root, "RULES.md"), home))}\n${END}`;
+  const shown = (file: string) => displayPath(path.join(root, file), home);
   const targets = [
-    { tool: "Claude Code", dir: env.CLAUDE_CONFIG_DIR ?? path.join(home, ".claude"), file: "CLAUDE.md" },
-    { tool: "Codex", dir: env.CODEX_HOME ?? path.join(home, ".codex"), file: "AGENTS.md" },
+    {
+      tool: "Claude Code",
+      dir: env.CLAUDE_CONFIG_DIR ?? path.join(home, ".claude"),
+      file: "CLAUDE.md",
+      body: `@${shown("RULES.md")}\n@${shown("house-rules.md")}`,
+    },
+    {
+      tool: "Codex",
+      dir: env.CODEX_HOME ?? path.join(home, ".codex"),
+      file: "AGENTS.md",
+      body: fs.readFileSync(path.join(root, "RULES.md"), "utf8").trimEnd(),
+    },
   ];
-  const results: AgentResult[] = targets.map(({ tool, dir, file }) => {
+  const results: AgentResult[] = targets.map(({ tool, dir, file, body }) => {
     if (!fs.existsSync(dir)) {
       return { tool, status: "manual", reason: `${displayPath(dir, home)} not found (${tool} may not be installed)` };
     }
     const target = path.join(dir, file);
-    return { tool, status: upsertBlock(target, block), path: target };
+    return { tool, status: upsertBlock(target, `${START}\n${body}\n${END}`), path: target };
   });
   results.push({ tool: "Cursor", status: "manual", reason: "Cursor keeps global rules in Settings → Rules" });
   return results;
@@ -59,7 +80,11 @@ export function displayPath(p: string, home: string): string {
   return p === home || p.startsWith(home + path.sep) ? `~${p.slice(home.length)}` : p;
 }
 
-function upsertBlock(file: string, block: string): AgentResult["status"] {
+function renderRules(root: string, home: string): string {
+  return fs.readFileSync(path.join(ASSETS_DIR, "RULES.md"), "utf8").replaceAll("{{WIKI}}", displayPath(root, home));
+}
+
+function upsertBlock(file: string, block: string): InitStatus {
   if (!fs.existsSync(file)) {
     fs.writeFileSync(file, `${block}\n`);
     return "created";
@@ -68,7 +93,7 @@ function upsertBlock(file: string, block: string): AgentResult["status"] {
   const pattern = new RegExp(`${START}[\\s\\S]*?${END}`);
   const trimmed = current.trimEnd();
   const next = pattern.test(current)
-    ? current.replace(pattern, block)
+    ? current.replace(pattern, () => block)
     : `${trimmed ? `${trimmed}\n\n` : ""}${block}\n`;
   if (next === current) return "unchanged";
   fs.writeFileSync(file, next);
