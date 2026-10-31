@@ -20,6 +20,46 @@ and writes to the moment something gets decided.
 
 ---
 
+## Oh no. Not another AI memory thing.
+
+We know. You've seen 1,000 of them. Each one launched with a manifesto, a
+waitlist, a vector database, a $10M seed round, and a promise to "give your
+AI a brain." And yet here we all are, still explaining to the AI why we don't
+use Redis.
+
+So let's be upfront about what whywiki is **not**:
+
+- ❌ Not a startup. No waitlist, no account, no "book a demo."
+- ❌ Not a vector database, an embeddings pipeline, or a "knowledge graph."
+- ❌ Not a cloud. Your notes stay on your machine.
+- ❌ Not going to change the world. It's going to change Tuesday.
+
+**What it is:** a folder of markdown files, a ~40-line rulebook the AI has to
+follow, and about 700 lines of TypeScript to keep it all tidy. That's the
+entire thing. You could read all of it during lunch.
+
+### Then why bother?
+
+Because the other tools remember the wrong stuff.
+
+- **They remember facts. whywiki remembers decisions.** "User prefers dark
+  mode" is nice. *"We tried Redis, it fell over under load, don't bring it
+  back unless we stop needing transactions"* is what actually saves your week.
+- **They remember what worked. whywiki also remembers what didn't.** The
+  `dropped/` folder is the most useful thing in here, and almost nobody else
+  keeps one.
+- **They live inside one app. whywiki lives on your disk.** Claude Code,
+  Codex, Cursor, Claude desktop and ChatGPT all read the same notebook. Plan
+  in ChatGPT, build in Claude Code, and nobody starts from zero.
+- **They're a black box. whywiki is a folder you can `cat`.** Every change is
+  a git commit. If the AI writes nonsense, you'll see it, and you can undo it.
+- **They hope the AI remembers to save. whywiki makes it.** Fixed triggers,
+  every time. No vibes.
+
+Still skeptical? Good. It takes one command to try. Undoing it means deleting
+`~/wiki` and one clearly marked block in your agent's instructions file. A
+memory tool that's easy to forget. Ironic, we know.
+
 ## The problem
 
 **Monday:** you spend an hour with your AI figuring out that Redis was a
