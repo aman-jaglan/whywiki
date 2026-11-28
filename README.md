@@ -10,7 +10,6 @@
 **The logbook of all your work. No matter what you do.**
 
 [![npm](https://img.shields.io/npm/v/whywiki?style=flat-square&color=f59e0b)](https://www.npmjs.com/package/whywiki)
-[![downloads](https://img.shields.io/npm/dt/whywiki?style=flat-square&color=f59e0b&label=downloads)](https://www.npmjs.com/package/whywiki)
 [![MIT license](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
 [![Node 20+](https://img.shields.io/badge/node-%E2%89%A520-111111?style=flat-square)](https://nodejs.org)
 
