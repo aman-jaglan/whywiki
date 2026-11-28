@@ -41,7 +41,7 @@ export const OPERATIONS: Record<string, Operation> = {
   },
   write_page: {
     description:
-      "Write a page following templates/<type>.md; updates index and log and commits. type: topic, decision, dropped, open-loop, plan, house-rules. scope: main or project:<name>.",
+      "Write a page following templates/<type>.md; updates index and log and commits. type: topic, decision, dropped, open-loop, plan, meeting, house-rules. scope: main or project:<name>.",
     input: { scope: z.string(), type: z.string(), slug: z.string(), summary: z.string(), content: z.string() },
     run: (w, a) => w.writePage(a),
   },

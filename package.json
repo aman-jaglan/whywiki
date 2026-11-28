@@ -1,7 +1,7 @@
 {
   "name": "whywiki",
-  "version": "0.1.0",
-  "description": "A plain-markdown wiki that AI agents read before working and write when decisions happen",
+  "version": "0.2.0",
+  "description": "The logbook of all your work: plain markdown that AI agents read before working and write as things happen",
   "license": "MIT",
   "type": "module",
   "bin": {

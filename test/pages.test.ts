@@ -35,6 +35,26 @@ describe("writePage", () => {
     expect(fs.readdirSync(path.join(wiki.root, "decisions")).filter((f) => f.endsWith(".md"))).toEqual(["2026-10-31-use-git.md"]);
   });
 
+  it("files a recurring meeting under each meeting date", async () => {
+    const wiki = await freshWiki();
+    const meeting = (date: string) => ({ scope: "main", type: "meeting", slug: `${date}-weekly-sync`, summary: `Weekly sync ${date}`, content: template("meeting") });
+    expect(await wiki.writePage(meeting("2026-10-20"))).toEqual({ path: "meetings/2026-10-20-weekly-sync.md" });
+    expect(await wiki.writePage(meeting("2026-10-27"))).toEqual({ path: "meetings/2026-10-27-weekly-sync.md" });
+    await wiki.writePage(meeting("2026-10-27"));
+    const index = read(wiki.root, "index.md");
+    expect(index).toContain("## Meetings\n- [[meetings/2026-10-27-weekly-sync]] — Weekly sync 2026-10-27\n- [[meetings/2026-10-20-weekly-sync]]");
+    expect(index.match(/meetings\/2026-10-27-weekly-sync/g)).toHaveLength(1);
+    expect(wiki.search("attendees", "main").map((h) => h.path)).toEqual(["meetings/2026-10-20-weekly-sync.md", "meetings/2026-10-27-weekly-sync.md"]);
+  });
+
+  it("keeps meetings in the main scope", async () => {
+    const wiki = await freshWiki();
+    await wiki.createProject({ name: "side-app" });
+    const meeting = { scope: "project:side-app", type: "meeting", slug: "2026-10-20-kickoff", summary: "Kickoff", content: template("meeting") };
+    await expect(wiki.writePage(meeting)).rejects.toThrow('meeting is main-only. Use scope "main".');
+    expect(fs.existsSync(path.join(wiki.root, "projects/side-app/meetings/2026-10-20-kickoff.md"))).toBe(false);
+  });
+
   it("writes into a project's own folder, index and log", async () => {
     const wiki = await freshWiki();
     await wiki.createProject({ name: "side-app" });

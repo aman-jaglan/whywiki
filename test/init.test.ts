@@ -17,7 +17,7 @@ describe("initWiki", () => {
   it("creates the layout as a git repo with one commit", async () => {
     const root = path.join(tempDir(), "wiki");
     expect(await initWiki(root)).toBe("created");
-    for (const f of ["RULES.md", "house-rules.md", "index.md", "log.md", ".whywiki", "templates/decision.md", "topics/.gitkeep", "open-loops/.gitkeep", "projects/.gitkeep"]) {
+    for (const f of ["RULES.md", "house-rules.md", "index.md", "log.md", ".whywiki", "templates/decision.md", "topics/.gitkeep", "open-loops/.gitkeep", "meetings/.gitkeep", "templates/meeting.md", "projects/.gitkeep"]) {
       expect(fs.existsSync(path.join(root, f)), f).toBe(true);
     }
     expect(await commits(root)).toEqual(["init: whywiki"]);

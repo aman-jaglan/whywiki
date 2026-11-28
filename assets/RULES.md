@@ -13,6 +13,7 @@ Wiki folder: `{{WIKI}}`. Paths below are relative to it. Commands: `npx -y whywi
 2. `search <task keywords>`.
 3. Check `dropped/` and `open-loops/` hits. Never re-propose dropped items unless the user overrides.
 4. Open loop's "Done when" is true → close it.
+5. Meeting-notes tool connected (Granola, Notion, Claude, Fireflies, Otter, any other) → fetch meetings newer than the newest `meetings/` line in `index.md`; none yet → last 7 days. Write each as a `meeting`.
 
 ## Write when
 - Choice made → `decision`
@@ -21,6 +22,7 @@ Wiki folder: `{{WIKI}}`. Paths below are relative to it. Commands: `npx -y whywi
 - Term defined → `topic`
 - Wiki contradicted → update `topic`, supersede old page
 - Blocked on outside condition → `open-loop`
+- Meeting held or meeting notes shared → `meeting`
 
 Write in the same response. No trigger → write nothing.
 
@@ -35,6 +37,8 @@ Write in the same response. No trigger → write nothing.
 - Unproven → topic's Open questions.
 - Closed open loop: `status: closed` + Resolution. Never delete.
 - Plans are not current truth.
+- `meeting`: scope `main`, slug `<meeting-date>-<title>`. Summarize; record `source` and `attendees`.
+- Every choice, abandoned approach or blocker in a meeting also gets its own page in the project it is about, else `main`, linked from the meeting.
 - `house-rules`: write the whole file, scope `main`.
 
 ## Format

@@ -154,6 +154,7 @@ export class Wiki {
         throw new WikiError(`Unknown type "${input.type}". Use one of: ${[...PAGE_TYPES, "house-rules"].join(", ")}.`);
       }
       const type = input.type;
+      if (type === "meeting" && prefix !== "") throw new WikiError('meeting is main-only. Use scope "main".');
       if (!SLUG.test(input.slug.replace(DATED, ""))) {
         throw new WikiError(`Invalid slug "${input.slug}". Use lowercase letters, digits and hyphens.`);
       }

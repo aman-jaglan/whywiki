@@ -21,7 +21,7 @@ by AI agents; humans do not maintain it.
 In scope:
 
 - `whywiki` npm package: CLI (`init`, operations) and MCP server (`serve`).
-- The `~/wiki/` folder format, `RULES.md`, and five page templates.
+- The `~/wiki/` folder format, `RULES.md`, and six page templates.
 - Global agent wiring for Claude Code and Codex; printed instructions for others.
 
 Out of scope for v1:
@@ -49,6 +49,7 @@ Out of scope for v1:
 | 12 | Writing is mandatory when a trigger fires | Writing left to the agent's judgment |
 | 13 | Specs and plans merge into one `plans/` type | Separate specs and plans |
 | 14 | TypeScript, MIT license | — |
+| 15 | Meetings are a page type the agent fills from whatever meeting-notes tool it has connected | Built-in Granola/Notion/etc. API integrations (accounts, tokens and a sync service inside whywiki) |
 
 ## Folder layout
 
@@ -61,13 +62,13 @@ Out of scope for v1:
   index.md
   log.md
   templates/
-    topic.md  decision.md  dropped.md  open-loop.md  plan.md
-  topics/  decisions/  dropped/  open-loops/  plans/
+    topic.md  decision.md  dropped.md  open-loop.md  plan.md  meeting.md
+  topics/  decisions/  dropped/  open-loops/  plans/  meetings/
   projects/
     <name>/
       index.md          frontmatter lists repos (git remotes)
       log.md
-      topics/  decisions/  dropped/  open-loops/  plans/
+      topics/  decisions/  dropped/  open-loops/  plans/  meetings/
 ```
 
 Projects live under `projects/` so a project name cannot collide with a main
@@ -97,8 +98,8 @@ git commits. CLI and MCP are thin adapters with no logic of their own.
 | `read_page` | path | Page content as text |
 | `write_page` | scope, type, slug, summary, content | Validates sections against template, writes, appends log line, updates index, commits |
 
-`write_page` types: `topic`, `decision`, `dropped`, `open-loop`, `plan`, and
-`house-rules` (main scope only, whole file, no template). An undated slug gets
+`write_page` types: `topic`, `decision`, `dropped`, `open-loop`, `plan`, `meeting`, and
+`house-rules` (main scope only, whole file, no template). `meeting` is main scope only, so the main index lists every meeting. An undated slug gets
 today's date for dated types; a slug that already starts with `YYYY-MM-DD-`
 updates that page.
 
@@ -169,6 +170,7 @@ Wiki folder: `{{WIKI}}`. Paths below are relative to it. Commands: `npx -y whywi
 2. `search <task keywords>`.
 3. Check `dropped/` and `open-loops/` hits. Never re-propose dropped items unless the user overrides.
 4. Open loop's "Done when" is true → close it.
+5. Meeting-notes tool connected (Granola, Notion, Claude, Fireflies, Otter, any other) → fetch meetings newer than the newest `meetings/` line in `index.md`; none yet → last 7 days. Write each as a `meeting`.
 
 ## Write when
 - Choice made → `decision`
@@ -177,6 +179,7 @@ Wiki folder: `{{WIKI}}`. Paths below are relative to it. Commands: `npx -y whywi
 - Term defined → `topic`
 - Wiki contradicted → update `topic`, supersede old page
 - Blocked on outside condition → `open-loop`
+- Meeting held or meeting notes shared → `meeting`
 
 Write in the same response. No trigger → write nothing.
 
@@ -191,6 +194,8 @@ Write in the same response. No trigger → write nothing.
 - Unproven → topic's Open questions.
 - Closed open loop: `status: closed` + Resolution. Never delete.
 - Plans are not current truth.
+- `meeting`: scope `main`, slug `<meeting-date>-<title>`. Summarize; record `source` and `attendees`.
+- Every choice, abandoned approach or blocker in a meeting also gets its own page in the project it is about, else `main`, linked from the meeting.
 - `house-rules`: write the whole file, scope `main`.
 
 ## Format
@@ -287,6 +292,23 @@ topic:
 ## Steps
 ## Done when
 ## Out of scope
+```
+
+`meeting.md`
+```markdown
+---
+date: YYYY-MM-DD
+type: meeting
+source:
+attendees: []
+tags: []
+---
+# <Meeting title>
+## Summary
+## Decisions
+## Action items
+## Open questions
+## Related
 ```
 
 `write_page` rejects a page missing any `##` section of its template.

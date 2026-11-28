@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const PAGE_TYPES = ["topic", "decision", "dropped", "open-loop", "plan"] as const;
+export const PAGE_TYPES = ["topic", "decision", "dropped", "open-loop", "plan", "meeting"] as const;
 export type PageType = (typeof PAGE_TYPES)[number];
 
 export const FOLDER: Record<PageType, string> = {
@@ -12,6 +12,7 @@ export const FOLDER: Record<PageType, string> = {
   dropped: "dropped",
   "open-loop": "open-loops",
   plan: "plans",
+  meeting: "meetings",
 };
 
 export const INDEX_SECTION: Record<PageType, string> = {
@@ -20,6 +21,7 @@ export const INDEX_SECTION: Record<PageType, string> = {
   dropped: "Dropped",
   "open-loop": "Open loops",
   plan: "Plans",
+  meeting: "Meetings",
 };
 
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

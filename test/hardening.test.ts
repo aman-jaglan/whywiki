@@ -112,6 +112,21 @@ describe("init refresh", () => {
   });
 });
 
+describe("init upgrade", () => {
+  it("adds the meeting type to a wiki created before it existed", async () => {
+    const root = path.join(tempDir(), "wiki");
+    await initWiki(root);
+    fs.rmSync(path.join(root, "templates", "meeting.md"));
+    fs.rmSync(path.join(root, "meetings"), { recursive: true });
+    fs.writeFileSync(path.join(root, "index.md"), read(root, "index.md").replace("\n## Meetings\n", ""));
+    expect(await initWiki(root)).toBe("updated");
+    const wiki = new Wiki(root);
+    const result = await wiki.writePage({ scope: "main", type: "meeting", slug: "2026-10-30-kickoff", summary: "Kickoff", content: template("meeting") });
+    expect(result).toEqual({ path: "meetings/2026-10-30-kickoff.md" });
+    expect(read(root, "index.md")).toContain("## Meetings\n- [[meetings/2026-10-30-kickoff]] — Kickoff");
+  });
+});
+
 describe("HTTP server", () => {
   it("listens on localhost and rejects unknown Host headers", async () => {
     const server = await serveHttp(await freshWiki(), 0, ["tunnel.example.com"]);
