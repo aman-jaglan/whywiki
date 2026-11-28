@@ -25,11 +25,14 @@ No account, no server, no app to open.
 
 ## Why
 
-Monday you and your AI rip out GraphQL. Tuesday a fresh session says "this
-would be a great fit for GraphQL!" Wednesday's meeting picks a launch date,
-and by Friday nobody remembers why.
+Agents now work alongside us. But the tools we use to log work were built for
+humans, not for them.
 
-The work happened. Nobody logged it. Now something does.
+The AI isn't bad. We are just bad at giving it the tools it needs to store its
+own decisions. It can't remember its last ten sessions until someone builds
+the place to keep them.
+
+This is that place.
 
 ## Install
 
