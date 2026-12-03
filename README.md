@@ -20,7 +20,7 @@
 Code, meetings, trip plans, the pricing call you made in the shower. You do
 the work. Your AI writes it down.
 
-One folder of plain markdown at `~/wiki`, shared by every AI tool you use.
+A personal logbook at `~/wiki`, or a shared `wiki/` folder in the Git repository your team already uses.
 No account, no server, no app to open.
 
 ## Why
@@ -34,7 +34,11 @@ the place to keep them.
 
 This is that place.
 
-## Install
+## Get started
+
+### Personal logbook
+
+With Node.js 20 or later, run the setup directly:
 
 ```bash
 npx whywiki init
@@ -43,6 +47,28 @@ npx whywiki init
 Done. Claude Code and Codex now read the logbook before every task and write
 in it the moment something happens. Already have one? `npx whywiki@latest init`
 upgrades it.
+
+### Team wiki
+
+One teammate with Node.js and Git runs this from the existing repository:
+
+```bash
+npx whywiki@latest init --team
+```
+
+Review and commit `wiki/`, `AGENTS.md`, and `CLAUDE.md` together. The command
+adds a marked instruction block alongside your existing project instructions.
+After a clone or pull, open a new Claude Code or Codex session in the repo.
+The agent can read the shared rules and pages immediately. Ask it, for example,
+“Why did we choose annual billing?” It can search the decision pages and cite
+the record. The generated rules include the CLI version used during setup.
+Running team setup again refreshes the rules and templates.
+
+Team pages live on the current branch. Include them in a normal commit or pull
+request. Two people writing separate decisions change separate files. Browse
+the folders from `wiki/index.md` and use the repository's Git history to see
+who changed a page. Personal notes and private meeting imports belong in
+`~/wiki`.
 
 ## What gets logged
 
@@ -58,13 +84,13 @@ upgrades it.
 
 Nothing happened? Nothing gets written. You do zero bookkeeping.
 
-Inside a code repo, pages go in that repo's own folder under `projects/`.
-Anywhere else, they go in the main logbook. Search always covers everything,
-and every change is a git commit you can read and undo.
+In a personal logbook, repository work goes under `projects/`. Other work goes
+in the main logbook. Personal search covers these pages and each write creates
+a Git commit. In a team checkout, search and writes use its shared wiki.
 
 ## Meetings land here too
 
-Connect your notes tool to your AI: Granola, Notion, Claude, Fireflies, Otter,
+For a personal wiki, connect your notes tool to your AI: Granola, Notion, Claude, Fireflies, Otter,
 anything it can reach over MCP. Before each task, the AI fetches the meetings
 it hasn't logged yet and files a short page for each one: summary, decisions,
 action items, who was there.
@@ -72,7 +98,7 @@ action items, who was there.
 A decision made in the room also becomes its own decision page. So the coding
 session the next morning already knows what the meeting agreed.
 
-Summaries only. Transcripts never go in.
+Team agents record meetings shared for the team. Both modes store summaries and source references.
 
 ## Works with
 
@@ -105,6 +131,7 @@ It listens on localhost only and rejects every other hostname.
 whywiki <command> [--root <path>]
 
   init                                   create ~/wiki and wire Claude Code and Codex
+  init --team                            set up wiki/ and agent instructions in this Git repo
   serve [--http] [--port 3333] [--allow-host <host>]...
                                          run the MCP server (stdio by default; --http
                                          listens on localhost, --allow-host adds a tunnel host)
@@ -118,20 +145,21 @@ whywiki <command> [--root <path>]
                                          page content comes from --file or stdin
 ```
 
-`--root` or `$WHYWIKI_ROOT` points at a logbook other than `~/wiki`.
+For reads, writes, and MCP, the CLI checks `--root`, then `WHYWIKI_ROOT`, then the current repository’s team wiki, then `~/wiki`. Start `whywiki serve` in the intended checkout or pass `--root` for a desktop MCP client. Plain `init` sets up your personal wiki. Team setup always targets the current Git repo.
 
 </details>
 
 ## FAQ
 
-**Can I edit it?** Read it, browse it, open it in Obsidian. To change it, ask
-the AI, so the index, log and git history stay in sync.
+**How do I browse it?** Open `~/wiki` or your team's `wiki/` folder as a vault
+in Obsidian. Graph view follows the `[[links]]` between decisions, topics,
+meetings and open questions. You can also browse the Markdown files directly.
 
 **My AI skipped the logbook once.** AIs are AIs. If it keeps happening, say
 "from now on…" and it lands in `house-rules.md`.
 
-**How do I uninstall?** Delete `~/wiki` and the marked `whywiki` block in your
-agent's instructions file.
+**How do I stop using it?** Remove the marked whywiki blocks from the agent
+instruction files where you enabled it. Your Markdown pages remain readable.
 
 ## License
 

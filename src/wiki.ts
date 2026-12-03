@@ -5,6 +5,7 @@ import { parseFrontmatter, stringifyFrontmatter } from "./frontmatter.js";
 import { commitFiles } from "./git.js";
 import { DATED, FOLDER, INDEX_SECTION, MARKER, PAGE_TYPES, SLUG, type PageType } from "./layout.js";
 import { withLock } from "./lock.js";
+import { isTeamWiki, teamPath, writeTeamFile } from "./team.js";
 import { normalizeRemote } from "./remote.js";
 
 export interface Project {
@@ -33,11 +34,13 @@ export interface WikiOptions {
 }
 
 export class Wiki {
+  private readonly team: boolean;
   private readonly now: () => Date;
   private readonly commit: (dir: string, files: string[], message: string) => Promise<unknown>;
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(readonly root: string, options: WikiOptions = {}) {
+    this.team = isTeamWiki(root);
     this.now = options.now ?? (() => new Date());
     this.commit = options.commit ?? commitFiles;
   }
@@ -56,6 +59,7 @@ export class Wiki {
 
   // Lists projects sorted by name.
   listProjects(): Project[] {
+    if (this.team) return [];
     const dir = path.join(this.root, "projects");
     if (!fs.existsSync(dir)) return [];
     return fs
@@ -74,6 +78,7 @@ export class Wiki {
   // Creates projects/<name>/ with the standard layout.
   createProject(input: { name: string; description?: string; repos?: string[] }): Promise<Project> {
     return this.exclusive(async () => {
+      if (this.team) throw new WikiError("This repository has one team wiki. Use scope main.");
       const { name } = input;
       if (!SLUG.test(name)) {
         throw new WikiError(`Invalid project name "${name}". Use lowercase letters, digits and hyphens.`);
@@ -144,6 +149,10 @@ export class Wiki {
       if (input.type === "house-rules") {
         if (prefix !== "") throw new WikiError('house-rules is main-only. Use scope "main".');
         const file = this.abs("house-rules.md");
+        if (this.team) {
+          writeTeamFile(this.root, "house-rules.md", withNewline(input.content));
+          return { path: "house-rules.md" };
+        }
         await this.transaction([file, logFile], `house-rules: ${summary}`, () => {
           fs.writeFileSync(file, withNewline(input.content));
           this.appendLog(logFile, "house-rules", "house-rules", summary);
@@ -165,6 +174,10 @@ export class Wiki {
       }
       const rel = `${prefix}${FOLDER[type]}/${name}.md`;
       const file = this.abs(rel);
+      if (this.team) {
+        writeTeamFile(this.root, rel, withNewline(input.content));
+        return { path: rel };
+      }
       const indexFile = this.abs(`${prefix}index.md`);
       await this.transaction([file, indexFile, logFile], `${type}: ${name} — ${summary}`, () => {
         fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -203,6 +216,7 @@ export class Wiki {
 
   private scopePrefix(scope: string): string {
     if (scope === "main") return "";
+    if (this.team) throw new WikiError("This repository has one team wiki. Use scope main.");
     const match = /^project:(.+)$/.exec(scope);
     if (!match) throw new WikiError(`Invalid scope "${scope}". Use "main" or "project:<name>".`);
     const name = match[1];
@@ -273,7 +287,7 @@ export class Wiki {
   }
 
   private abs(rel: string): string {
-    return path.join(this.root, ...rel.split("/"));
+    return this.team ? teamPath(this.root, rel) : path.join(this.root, ...rel.split("/"));
   }
 
   private read(rel: string): string {
