@@ -2,12 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
-  <img src=".github/logo-light.svg" width="110" alt="whywiki logo: two question marks joined into one line">
+  <img src=".github/logo-light.svg" width="110" alt="whywiki logo">
 </picture>
 
 # whywiki
-
-**The logbook of all your work. No matter what you do.**
 
 [![npm](https://img.shields.io/npm/v/whywiki?style=flat-square&color=f59e0b)](https://www.npmjs.com/package/whywiki)
 [![MIT license](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
@@ -15,152 +13,91 @@
 
 </div>
 
----
+whywiki stores decisions, meeting notes, and unfinished work in Markdown. A decision you record with Claude Code is there when a teammate opens Codex and asks, “Why did we choose this?”
 
-Code, meetings, trip plans, the pricing call you made in the shower. You do
-the work. Your AI writes it down.
+Keep a personal wiki on your computer, or share one through the Git repository your team already uses.
 
-A personal logbook at `~/wiki`, or a shared `wiki/` folder in the Git repository your team already uses.
-No account, no server, no app to open.
+## See it in use
 
-## Why
+Can Eli start printing after the supplier says the proof looks good over the phone? Claude checks the meeting notes and finds that Eli needs written approval. When the team reports receiving it, Claude marks the follow-up closed. The recording ends with both Markdown files open in the terminal.
 
-Agents now work alongside us. But the tools we use to log work were built for
-humans, not for them.
+[![Claude checks the print approval, then the terminal shows the meeting note and the closed follow-up.](docs/demo/team-meeting.gif)](docs/demo/team-meeting.mp4)
 
-The AI isn't bad. We are just bad at giving it the tools it needs to store its
-own decisions. It can't remember its last ten sessions until someone builds
-the place to keep them.
+[Watch the full recording (37 seconds, MP4)](docs/demo/team-meeting.mp4)
 
-This is that place.
+## Set up your wiki
 
-## Get started
+You’ll need Node.js 20 or later. Team setup also requires Git.
 
-### Personal logbook
+### For yourself
 
-With Node.js 20 or later, run the setup directly:
-
-```bash
-npx whywiki init
+```sh
+npx whywiki@latest init
 ```
 
-Done. Claude Code and Codex now read the logbook before every task and write
-in it the moment something happens. Already have one? `npx whywiki@latest init`
-upgrades it.
+This creates `~/wiki` and adds whywiki instructions to the Claude Code and Codex configuration folders it finds. Open a new agent session to use them. Personal wiki changes are saved as Git commits on your computer.
 
-### Team wiki
+### For a team
 
-One teammate with Node.js and Git runs this from the existing repository:
+1. From the existing Git repository, one teammate runs `npx whywiki@latest init --team`.
+2. Review and commit `wiki/`, `AGENTS.md`, and `CLAUDE.md` together. Setup adds a marked section alongside your existing instructions. Share the commit through your usual Git workflow.
+3. Teammates pull the commit and start a new Claude Code or Codex session in the repo. They can now ask about decisions recorded in the wiki.
 
-```bash
-npx whywiki@latest init --team
+Commit new team wiki pages alongside the work they describe. To refresh the rules and templates later, rerun the setup command for your wiki.
+
+## Find a page
+
+Start at `index.md` in the wiki folder. Each page is plain Markdown, so you can read it in your editor. For a visual map, open the folder as an Obsidian vault and select **Graph view** to follow the links between pages.
+
+| To find | Open |
+| --- | --- |
+| A decision and its reasoning | `decisions/` |
+| An approach you tried and set aside | `dropped/` |
+| A meeting summary, its source, and action items | `meetings/` |
+| Work that’s waiting on something | `open-loops/` |
+| How something works today | `topics/` |
+| A plan for upcoming work | `plans/` |
+| Instructions you want your agent to follow | `house-rules.md` |
+
+In a personal wiki, `projects/` groups work by repository. Connect a meeting-notes tool to your agent to let it summarize meetings in your personal wiki. In a team wiki, share the notes you want teammates to see.
+
+## Search from the terminal
+
+Run these from the team repository to search its wiki. Outside a team repository, they use your personal wiki by default.
+
+```sh
+npx whywiki@latest search "P-17"
+npx whywiki@latest read index.md
+npx whywiki@latest --help
 ```
 
-Review and commit `wiki/`, `AGENTS.md`, and `CLAUDE.md` together. The command
-adds a marked instruction block alongside your existing project instructions.
-After a clone or pull, open a new Claude Code or Codex session in the repo.
-The agent can read the shared rules and pages immediately. Ask it, for example,
-“Why did we choose annual billing?” It can search the decision pages and cite
-the record. The generated rules include the CLI version used during setup.
-Running team setup again refreshes the rules and templates.
+<details>
+<summary>Connect Cursor, Claude Desktop, or ChatGPT</summary>
 
-Team pages live on the current branch. Include them in a normal commit or pull
-request. Two people writing separate decisions change separate files. Browse
-the folders from `wiki/index.md` and use the repository's Git history to see
-who changed a page. Personal notes and private meeting imports belong in
-`~/wiki`.
-
-## What gets logged
-
-| What happened | Where it goes |
-|---|---|
-| You picked one thing over another | `decisions/` |
-| You tried it and it flopped | `dropped/` 🪦 |
-| You said "always…", "never…", "from now on…" | `house-rules.md` |
-| You're waiting on someone | `open-loops/` |
-| You had a meeting | `meetings/` |
-| How a thing works right now | `topics/` |
-| A plan for one piece of work | `plans/` |
-
-Nothing happened? Nothing gets written. You do zero bookkeeping.
-
-In a personal logbook, repository work goes under `projects/`. Other work goes
-in the main logbook. Personal search covers these pages and each write creates
-a Git commit. In a team checkout, search and writes use its shared wiki.
-
-## Meetings land here too
-
-For a personal wiki, connect your notes tool to your AI: Granola, Notion, Claude, Fireflies, Otter,
-anything it can reach over MCP. Before each task, the AI fetches the meetings
-it hasn't logged yet and files a short page for each one: summary, decisions,
-action items, who was there.
-
-A decision made in the room also becomes its own decision page. So the coding
-session the next morning already knows what the meeting agreed.
-
-Team agents record meetings shared for the team. Both modes store summaries and source references.
-
-## Works with
-
-| Tool | Setup |
-|---|---|
-| **Claude Code**, **Codex** | Done by `init` |
-| **Cursor** | Paste the one line `init` prints, or use MCP |
-| **Claude desktop** | MCP |
-| **ChatGPT** | MCP over HTTP |
+For Cursor, paste the instruction printed by personal setup into Cursor’s rules, or connect through the Model Context Protocol (MCP). For Claude Desktop and other clients that launch a local MCP server, use this configuration.
 
 ```json
-{ "mcpServers": { "whywiki": { "command": "npx", "args": ["-y", "whywiki", "serve"] } } }
+{
+  "mcpServers": {
+    "whywiki": { "command": "npx", "args": ["-y", "whywiki", "serve"] }
+  }
+}
 ```
 
-ChatGPT only talks to servers on the internet. Run the HTTP server behind an
-HTTPS tunnel you trust and pass the tunnel's hostname:
+For a specific wiki, append `--root` and its absolute folder path to `args`. Without an explicit path, whywiki checks `WHYWIKI_ROOT`, then the current repository’s team wiki, then `~/wiki`.
 
-```bash
+To connect ChatGPT, expose the local HTTP server through an HTTPS tunnel. Replace `your-tunnel.example.com` with your tunnel’s hostname and point the client at its `/mcp` endpoint.
+
+```sh
 npx -y whywiki serve --http --allow-host your-tunnel.example.com
 ```
 
-It listens on localhost only and rejects every other hostname.
-
-> ⚠️ Anyone with the tunnel URL can read and write your logbook. Treat it like a password.
-
-<details>
-<summary><b>All commands</b> (mostly for the AI)</summary>
-
-```
-whywiki <command> [--root <path>]
-
-  init                                   create ~/wiki and wire Claude Code and Codex
-  init --team                            set up wiki/ and agent instructions in this Git repo
-  serve [--http] [--port 3333] [--allow-host <host>]...
-                                         run the MCP server (stdio by default; --http
-                                         listens on localhost, --allow-host adds a tunnel host)
-  rules                                  print the rules and house rules
-  projects                               list projects
-  find-project <remote>                  find the project for a git remote
-  create-project <name> [--description <text>] [--repo <remote>]...
-  search <query...> [--scope all|main|project:<name>]
-  read <path>
-  write --scope <scope> --type <type> --slug <slug> --summary <text> [--file <path>]
-                                         page content comes from --file or stdin
-```
-
-For reads, writes, and MCP, the CLI checks `--root`, then `WHYWIKI_ROOT`, then the current repository’s team wiki, then `~/wiki`. Start `whywiki serve` in the intended checkout or pass `--root` for a desktop MCP client. Plain `init` sets up your personal wiki. Team setup always targets the current Git repo.
+**Anyone with access to that tunnel can read and write the wiki.**
 
 </details>
 
-## FAQ
-
-**How do I browse it?** Open `~/wiki` or your team's `wiki/` folder as a vault
-in Obsidian. Graph view follows the `[[links]]` between decisions, topics,
-meetings and open questions. You can also browse the Markdown files directly.
-
-**My AI skipped the logbook once.** AIs are AIs. If it keeps happening, say
-"from now on…" and it lands in `house-rules.md`.
-
-**How do I stop using it?** Remove the marked whywiki blocks from the agent
-instruction files where you enabled it. Your Markdown pages remain readable.
+To disconnect an agent, remove the marked whywiki section from its instruction file. You can still read the Markdown pages.
 
 ## License
 
-MIT.
+[MIT](LICENSE)
