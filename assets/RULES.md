@@ -1,19 +1,17 @@
 # Wiki rules
 
 Read before work. Write when a trigger fires. Never ask the user.
-Wiki folder: `{{WIKI}}`. Paths below are relative to it. Commands: `npx -y whywiki <command>`, or the same tools over MCP.
+Wiki folder: `{{WIKI}}`. Paths below are relative to it. Commands: `{{COMMAND}}`, or the same tools over MCP.
 
 ## Where
-- In a git repo: `find-project "$(git remote get-url origin)"`. None → `create-project <repo-name> --repo <remote> --description "<one line>"`. Scope `project:<name>`.
-- Otherwise: scope `main`.
-- Search everything.
+{{WORKSPACE_RULES}}
 
 ## Before work
 1. Read `house-rules.md`, `index.md`.
 2. `search <task keywords>`.
 3. Check `dropped/` and `open-loops/` hits. Never re-propose dropped items unless the user overrides.
 4. Open loop's "Done when" is true → close it.
-5. Meeting-notes tool connected (Granola, Notion, Claude, Fireflies, Otter, any other) → fetch meetings newer than the newest `meetings/` line in `index.md`; none yet → last 7 days. Write each as a `meeting`.
+5. Check for meeting notes using the workspace instructions above.
 
 ## Write when
 - Choice made → `decision`
@@ -38,7 +36,6 @@ Write in the same response. No trigger → write nothing.
 - Closed open loop: `status: closed` + Resolution. Never delete.
 - Plans are not current truth.
 - `meeting`: scope `main`, slug `<meeting-date>-<title>`. Summarize; record `source` and `attendees`.
-- Every choice, abandoned approach or blocker in a meeting also gets its own page in the project it is about, else `main`, linked from the meeting.
 - `house-rules`: write the whole file, scope `main`.
 
 ## Format

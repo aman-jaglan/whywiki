@@ -1,0 +1,5 @@
+- This checkout has one shared wiki. Run commands from the repository root. Use a whywiki MCP connection only when it serves this checkout's wiki. Use scope `main` for team pages.
+- Search this wiki for team context. Keep personal notes in your personal wiki.
+- Include changed pages with the work in your normal Git commit or pull request.
+- Record a meeting only when its notes are shared for this team. Keep private meetings and personal transcripts outside this wiki.
+- Link team decisions, dropped approaches and open loops back to the shared meeting that established them.

@@ -2,12 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
-  <img src=".github/logo-light.svg" width="110" alt="whywiki logo: two question marks joined into one line">
+  <img src=".github/logo-light.svg" width="110" alt="whywiki logo">
 </picture>
 
 # whywiki
-
-**The logbook of all your work. No matter what you do.**
 
 [![npm](https://img.shields.io/npm/v/whywiki?style=flat-square&color=f59e0b)](https://www.npmjs.com/package/whywiki)
 [![MIT license](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
@@ -15,124 +13,91 @@
 
 </div>
 
----
+whywiki stores decisions, meeting notes, and unfinished work in Markdown. A decision you record with Claude Code is there when a teammate opens Codex and asks, “Why did we choose this?”
 
-Code, meetings, trip plans, the pricing call you made in the shower. You do
-the work. Your AI writes it down.
+Keep a personal wiki on your computer, or share one through the Git repository your team already uses.
 
-One folder of plain markdown at `~/wiki`, shared by every AI tool you use.
-No account, no server, no app to open.
+## See it in use
 
-## Why
+Can Eli start printing after the supplier says the proof looks good over the phone? Claude checks the meeting notes and finds that Eli needs written approval. When the team reports receiving it, Claude marks the follow-up closed. The recording ends with both Markdown files open in the terminal.
 
-Agents now work alongside us. But the tools we use to log work were built for
-humans, not for them.
+[![Claude checks the print approval, then the terminal shows the meeting note and the closed follow-up.](docs/demo/team-meeting.gif)](docs/demo/team-meeting.mp4)
 
-The AI isn't bad. We are just bad at giving it the tools it needs to store its
-own decisions. It can't remember its last ten sessions until someone builds
-the place to keep them.
+[Watch the full recording (37 seconds, MP4)](docs/demo/team-meeting.mp4)
 
-This is that place.
+## Set up your wiki
 
-## Install
+You’ll need Node.js 20 or later. Team setup also requires Git.
 
-```bash
-npx whywiki init
+### For yourself
+
+```sh
+npx whywiki@latest init
 ```
 
-Done. Claude Code and Codex now read the logbook before every task and write
-in it the moment something happens. Already have one? `npx whywiki@latest init`
-upgrades it.
+This creates `~/wiki` and adds whywiki instructions to the Claude Code and Codex configuration folders it finds. Open a new agent session to use them. Personal wiki changes are saved as Git commits on your computer.
 
-## What gets logged
+### For a team
 
-| What happened | Where it goes |
-|---|---|
-| You picked one thing over another | `decisions/` |
-| You tried it and it flopped | `dropped/` 🪦 |
-| You said "always…", "never…", "from now on…" | `house-rules.md` |
-| You're waiting on someone | `open-loops/` |
-| You had a meeting | `meetings/` |
-| How a thing works right now | `topics/` |
-| A plan for one piece of work | `plans/` |
+1. From the existing Git repository, one teammate runs `npx whywiki@latest init --team`.
+2. Review and commit `wiki/`, `AGENTS.md`, and `CLAUDE.md` together. Setup adds a marked section alongside your existing instructions. Share the commit through your usual Git workflow.
+3. Teammates pull the commit and start a new Claude Code or Codex session in the repo. They can now ask about decisions recorded in the wiki.
 
-Nothing happened? Nothing gets written. You do zero bookkeeping.
+Commit new team wiki pages alongside the work they describe. To refresh the rules and templates later, rerun the setup command for your wiki.
 
-Inside a code repo, pages go in that repo's own folder under `projects/`.
-Anywhere else, they go in the main logbook. Search always covers everything,
-and every change is a git commit you can read and undo.
+## Find a page
 
-## Meetings land here too
+Start at `index.md` in the wiki folder. Each page is plain Markdown, so you can read it in your editor. For a visual map, open the folder as an Obsidian vault and select **Graph view** to follow the links between pages.
 
-Connect your notes tool to your AI: Granola, Notion, Claude, Fireflies, Otter,
-anything it can reach over MCP. Before each task, the AI fetches the meetings
-it hasn't logged yet and files a short page for each one: summary, decisions,
-action items, who was there.
+| To find | Open |
+| --- | --- |
+| A decision and its reasoning | `decisions/` |
+| An approach you tried and set aside | `dropped/` |
+| A meeting summary, its source, and action items | `meetings/` |
+| Work that’s waiting on something | `open-loops/` |
+| How something works today | `topics/` |
+| A plan for upcoming work | `plans/` |
+| Instructions you want your agent to follow | `house-rules.md` |
 
-A decision made in the room also becomes its own decision page. So the coding
-session the next morning already knows what the meeting agreed.
+In a personal wiki, `projects/` groups work by repository. Connect a meeting-notes tool to your agent to let it summarize meetings in your personal wiki. In a team wiki, share the notes you want teammates to see.
 
-Summaries only. Transcripts never go in.
+## Search from the terminal
 
-## Works with
+Run these from the team repository to search its wiki. Outside a team repository, they use your personal wiki by default.
 
-| Tool | Setup |
-|---|---|
-| **Claude Code**, **Codex** | Done by `init` |
-| **Cursor** | Paste the one line `init` prints, or use MCP |
-| **Claude desktop** | MCP |
-| **ChatGPT** | MCP over HTTP |
+```sh
+npx whywiki@latest search "P-17"
+npx whywiki@latest read index.md
+npx whywiki@latest --help
+```
+
+<details>
+<summary>Connect Cursor, Claude Desktop, or ChatGPT</summary>
+
+For Cursor, paste the instruction printed by personal setup into Cursor’s rules, or connect through the Model Context Protocol (MCP). For Claude Desktop and other clients that launch a local MCP server, use this configuration.
 
 ```json
-{ "mcpServers": { "whywiki": { "command": "npx", "args": ["-y", "whywiki", "serve"] } } }
+{
+  "mcpServers": {
+    "whywiki": { "command": "npx", "args": ["-y", "whywiki", "serve"] }
+  }
+}
 ```
 
-ChatGPT only talks to servers on the internet. Run the HTTP server behind an
-HTTPS tunnel you trust and pass the tunnel's hostname:
+For a specific wiki, append `--root` and its absolute folder path to `args`. Without an explicit path, whywiki checks `WHYWIKI_ROOT`, then the current repository’s team wiki, then `~/wiki`.
 
-```bash
+To connect ChatGPT, expose the local HTTP server through an HTTPS tunnel. Replace `your-tunnel.example.com` with your tunnel’s hostname and point the client at its `/mcp` endpoint.
+
+```sh
 npx -y whywiki serve --http --allow-host your-tunnel.example.com
 ```
 
-It listens on localhost only and rejects every other hostname.
-
-> ⚠️ Anyone with the tunnel URL can read and write your logbook. Treat it like a password.
-
-<details>
-<summary><b>All commands</b> (mostly for the AI)</summary>
-
-```
-whywiki <command> [--root <path>]
-
-  init                                   create ~/wiki and wire Claude Code and Codex
-  serve [--http] [--port 3333] [--allow-host <host>]...
-                                         run the MCP server (stdio by default; --http
-                                         listens on localhost, --allow-host adds a tunnel host)
-  rules                                  print the rules and house rules
-  projects                               list projects
-  find-project <remote>                  find the project for a git remote
-  create-project <name> [--description <text>] [--repo <remote>]...
-  search <query...> [--scope all|main|project:<name>]
-  read <path>
-  write --scope <scope> --type <type> --slug <slug> --summary <text> [--file <path>]
-                                         page content comes from --file or stdin
-```
-
-`--root` or `$WHYWIKI_ROOT` points at a logbook other than `~/wiki`.
+**Anyone with access to that tunnel can read and write the wiki.**
 
 </details>
 
-## FAQ
-
-**Can I edit it?** Read it, browse it, open it in Obsidian. To change it, ask
-the AI, so the index, log and git history stay in sync.
-
-**My AI skipped the logbook once.** AIs are AIs. If it keeps happening, say
-"from now on…" and it lands in `house-rules.md`.
-
-**How do I uninstall?** Delete `~/wiki` and the marked `whywiki` block in your
-agent's instructions file.
+To disconnect an agent, remove the marked whywiki section from its instruction file. You can still read the Markdown pages.
 
 ## License
 
-MIT.
+[MIT](LICENSE)

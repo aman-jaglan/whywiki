@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { agentInstruction, displayPath, initWiki, wireAgents } from "./init.js";
+import { agentInstruction, displayPath, initTeam, initWiki, wireAgents } from "./init.js";
 import { defaultRoot } from "./layout.js";
 import { serveHttp, serveStdio } from "./mcp.js";
 import { callOperation } from "./ops.js";
+import { discoverTeam } from "./team.js";
 import { Wiki } from "./wiki.js";
 
 export interface Io {
@@ -13,11 +14,13 @@ export interface Io {
   readStdin: () => Promise<string>;
   env: NodeJS.ProcessEnv;
   home: string;
+  cwd?: string;
 }
 
 const USAGE = `Usage: whywiki <command> [--root <path>]
 
   init                                   create ~/wiki and wire Claude Code and Codex
+  init --team                            set up wiki/ and agent instructions in this Git repo
   serve [--http] [--port 3333] [--allow-host <host>]...
                                          run the MCP server (stdio by default; --http
                                          listens on localhost, --allow-host adds a tunnel host)
@@ -39,6 +42,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
       args: argv,
       allowPositionals: true,
       options: {
+        team: { type: "boolean" },
         root: { type: "string" },
         http: { type: "boolean" },
         port: { type: "string" },
@@ -58,7 +62,16 @@ export async function run(argv: string[], io: Io): Promise<number> {
       io.stdout(USAGE);
       return 0;
     }
-    const root = values.root ? path.resolve(values.root) : defaultRoot(io.env, io.home);
+    const cwd = io.cwd ?? process.cwd();
+    if (values.team) {
+      if (command !== "init" || values.root) throw new Error("Use --team with init inside the target repo, without --root.");
+      const repo = await initTeam(cwd);
+      io.stdout(`Team wiki ready in ${repo}. Review and commit wiki/, AGENTS.md and CLAUDE.md to share it. Teammates can use it on their next pull.`);
+      return 0;
+    }
+    const explicit = values.root ?? io.env.WHYWIKI_ROOT;
+    const team = !explicit && command !== "init" ? discoverTeam(cwd) : undefined;
+    const root = explicit ? path.resolve(cwd, explicit) : team ?? defaultRoot(io.env, io.home);
     if (command === "init") return await init(root, io);
     const wiki = new Wiki(root);
     if (command === "serve") return await serve(wiki, values, io);
